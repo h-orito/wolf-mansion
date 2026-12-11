@@ -73,8 +73,8 @@ export function ParticipatePanel({ mySituation }: { mySituation: ParticipantSitu
 
   const currentChip = charachips.find((c) => c.id === charachipId) ?? charachips[0];
   const selectableCharaIds = useMemo(
-    () => new Set((participate.selectableCharaList ?? []).map((c) => c.id)),
-    [participate.selectableCharaList],
+    () => new Set(participate.selectableCharaIds ?? []),
+    [participate.selectableCharaIds],
   );
   const charas = useMemo(
     () => (currentChip?.charas?.list ?? []).filter((c) => selectableCharaIds.has(c.id)),

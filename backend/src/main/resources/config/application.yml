@@ -18,6 +18,9 @@ server:
     session:
       timeout: 86400
   port: 8089
+  compression:
+    enabled: true
+    mime-types: application/json
   tomcat:
     max-part-count: 3000
     max-parameter-count: 10000
