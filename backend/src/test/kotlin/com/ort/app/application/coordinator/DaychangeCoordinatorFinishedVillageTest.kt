@@ -27,6 +27,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
+import org.springframework.transaction.PlatformTransactionManager
 
 /**
  * 村ポーリング (/update) は終了・廃村の村でも呼ばれるため、日付更新の判定に入る前に
@@ -59,6 +60,7 @@ internal class DaychangeCoordinatorFinishedVillageTest {
             charaService,
             messageService,
             notificationService,
+            mock(PlatformTransactionManager::class.java),
         )
 
     private fun village(status: CDef.VillageStatus): Village = createDay1Village().copy(status = status.toModel())

@@ -25,6 +25,12 @@ interface VillageRepository {
      */
     fun findSimpleVillage(id: Int): Village?
 
+    /**
+     * 村の行をロックする。他のトランザクションがロック中なら待たずに false を返す。
+     * ロックはトランザクションの終了まで続くので、トランザクションの中で呼ぶこと。
+     */
+    fun tryLock(id: Int): Boolean
+
     fun updateStatus(
         id: Int,
         status: VillageStatus,
