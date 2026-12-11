@@ -16,17 +16,24 @@ class ParticipateDomainService {
         myself: VillageParticipant?,
         player: Player?,
         charachips: Charachips,
-    ): ParticipantParticipateSituation =
-        ParticipantParticipateSituation(
+    ): ParticipantParticipateSituation {
+        val isAvailableParticipate = isAvailableParticipate(player, village)
+        val isAvailableSpectate = isAvailableSpectate(player, village, charachips)
+        // キャラ一覧は入村フォームでしか使わない。キャラチップ全体を含み大きいので、
+        // 入村できない人 (参加済み・プロローグ以外) には返さない
+        val needsCharaSelection = myself == null && (isAvailableParticipate || isAvailableSpectate)
+        return ParticipantParticipateSituation(
             isParticipating = myself != null,
-            isAvailableParticipate = isAvailableParticipate(player, village),
-            isAvailableSpectate = isAvailableSpectate(player, village, charachips),
+            isAvailableParticipate = isAvailableParticipate,
+            isAvailableSpectate = isAvailableSpectate,
             isAvailableSwitchParticipate = isAvailableSwitchParticipate(myself, player, village, charachips),
-            selectableCharachipList = getSelectableCharachipList(village, charachips),
-            selectableCharaList = getSelectableCharaList(village, charachips),
+            selectableCharachipList =
+                if (needsCharaSelection) getSelectableCharachipList(village, charachips) else emptyList(),
+            selectableCharaList = if (needsCharaSelection) getSelectableCharaList(village, charachips) else emptyList(),
             isAvailableLeave = isAvailableLeave(village, myself),
             myself = myself,
         )
+    }
 
     private fun isAvailableParticipate(
         player: Player?,

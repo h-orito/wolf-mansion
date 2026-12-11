@@ -1313,7 +1313,7 @@ export interface components {
       isAvailableSpectate: boolean;
       isAvailableSwitchParticipate: boolean;
       isParticipating: boolean;
-      selectableCharaList: components["schemas"]["Chara"][];
+      selectableCharaIds: number[];
       selectableCharachipList: components["schemas"]["Charachip"][];
     };
     ParticipantSituationViewSay: {

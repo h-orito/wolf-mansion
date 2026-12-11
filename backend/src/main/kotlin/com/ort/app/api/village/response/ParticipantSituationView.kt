@@ -1,7 +1,6 @@
 package com.ort.app.api.village.response
 
 import com.ort.app.api.view.village.VillageParticipantView
-import com.ort.app.domain.model.chara.Chara
 import com.ort.app.domain.model.chara.CharaImage
 import com.ort.app.domain.model.chara.Charachip
 import com.ort.app.domain.model.chara.Charachips
@@ -62,7 +61,8 @@ data class ParticipantSituationView(
         val isAvailableSwitchParticipate: Boolean,
         val isAvailableLeave: Boolean,
         val selectableCharachipList: List<Charachip>,
-        val selectableCharaList: List<Chara>,
+        /** 選択可能なキャラの ID。キャラの中身は selectableCharachipList に含まれる */
+        val selectableCharaIds: List<Int>,
     ) {
         constructor(situation: ParticipantSituation) : this(
             isParticipating = situation.participate.isParticipating,
@@ -71,7 +71,7 @@ data class ParticipantSituationView(
             isAvailableSwitchParticipate = situation.participate.isAvailableSwitchParticipate,
             isAvailableLeave = situation.participate.isAvailableLeave,
             selectableCharachipList = situation.participate.selectableCharachipList,
-            selectableCharaList = situation.participate.selectableCharaList,
+            selectableCharaIds = situation.participate.selectableCharaList.map { it.id },
         )
     }
 

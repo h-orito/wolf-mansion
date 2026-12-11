@@ -3331,10 +3331,11 @@
           "isParticipating": {
             "type": "boolean"
           },
-          "selectableCharaList": {
+          "selectableCharaIds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Chara"
+              "type": "integer",
+              "format": "int32"
             }
           },
           "selectableCharachipList": {
@@ -3350,7 +3351,7 @@
           "isAvailableSpectate",
           "isAvailableSwitchParticipate",
           "isParticipating",
-          "selectableCharaList",
+          "selectableCharaIds",
           "selectableCharachipList"
         ]
       },
