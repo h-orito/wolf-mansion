@@ -30,6 +30,8 @@ class VillageService(
 
     fun findSimpleVillage(villageId: Int): Village? = villageRepository.findSimpleVillage(villageId)
 
+    fun tryLock(villageId: Int): Boolean = villageRepository.tryLock(villageId)
+
     fun registerVillage(paramVillage: Village): Village = villageRepository.registerVillage(paramVillage)
 
     fun cancel(villageId: Int) = villageRepository.updateStatus(villageId, VillageStatus(CDef.VillageStatus.廃村))

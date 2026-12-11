@@ -17,6 +17,7 @@ import com.ort.app.infrastructure.datasource.village.VillagePlayerDataSource
 import com.ort.app.infrastructure.datasource.village.VillageSettingsDataSource
 import com.ort.dbflute.cbean.VillageCB
 import com.ort.dbflute.exbhv.VillageBhv
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
 import com.ort.dbflute.exentity.Village as DbVillage
@@ -27,7 +28,17 @@ class VillageDataSource(
     private val villagePlayerDataSource: VillagePlayerDataSource,
     private val villageSettingsDataSource: VillageSettingsDataSource,
     private val villageDayDataSource: VillageDayDataSource,
+    private val jdbcTemplate: JdbcTemplate,
 ) : VillageRepository {
+    // DBFlute の ConditionBean は MySQL の SKIP LOCKED を出せないため、ここだけ SQL を直接書く
+    override fun tryLock(id: Int): Boolean =
+        jdbcTemplate
+            .queryForList(
+                "SELECT VILLAGE_ID FROM VILLAGE WHERE VILLAGE_ID = ? FOR UPDATE SKIP LOCKED",
+                Int::class.java,
+                id,
+            ).isNotEmpty()
+
     override fun findLatestVillageId(statusList: List<VillageStatus>): Int =
         villageBhv
             .selectScalar(Int::class.java)
