@@ -14,17 +14,19 @@ export type SearchValue = {
 export function SearchPanel({
   allTags,
   villages,
+  initial,
   defaultOpen = true,
   onSearch,
 }: {
   allTags: string[];
   villages: SimpleVillageView[];
+  initial: SearchValue;
   defaultOpen?: boolean;
   onSearch: (value: SearchValue) => void;
 }) {
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [name, setName] = useState("");
-  const [villageId, setVillageId] = useState<number | null>(null);
+  const [selectedTags, setSelectedTags] = useState<string[]>(initial.tags);
+  const [name, setName] = useState(initial.name);
+  const [villageId, setVillageId] = useState<number | null>(initial.villageId);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>

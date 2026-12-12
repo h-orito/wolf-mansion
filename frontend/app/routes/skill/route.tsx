@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router";
 
 import { Divider } from "~/components/ui/Divider";
 import { Heading, SubHeading } from "~/components/ui/Heading";
@@ -35,24 +36,43 @@ function groupByCamp(skills: SimpleSkillView[]): CampGroup[] {
   return Array.from(map.values());
 }
 
+function parseVillageId(value: string | null): number | null {
+  if (value == null) return null;
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export default function SkillList() {
   const { data: skillData } = useSkillList();
   const { data: villageData } = useVillages({ random: false, order: "desc" });
 
-  const [searchValue, setSearchValue] = useState<SearchValue | null>(null);
-  const hasSearched = searchValue !== null;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // 検索条件は URL の searchParams を正本にする (村情報などから村を指定して開けるように)。
+  const searchValue: SearchValue = {
+    tags: searchParams.getAll("tag"),
+    name: searchParams.get("name") ?? "",
+    villageId: parseVillageId(searchParams.get("village")),
+  };
   const hasFilter =
-    hasSearched &&
-    (searchValue.tags.length > 0 || searchValue.name.length > 0 || searchValue.villageId !== null);
+    searchValue.tags.length > 0 || searchValue.name.length > 0 || searchValue.villageId !== null;
 
   const { data: searchResult } = useSkillSearch(
     {
-      tags: searchValue?.tags,
-      name: searchValue?.name || undefined,
-      villageId: searchValue?.villageId,
+      tags: searchValue.tags,
+      name: searchValue.name || undefined,
+      villageId: searchValue.villageId,
     },
     hasFilter,
   );
+
+  const onSearch = (value: SearchValue) => {
+    const params = new URLSearchParams();
+    value.tags.forEach((t) => params.append("tag", t));
+    if (value.name) params.set("name", value.name);
+    if (value.villageId != null) params.set("village", String(value.villageId));
+    setSearchParams(params);
+  };
 
   const visibleCodes = useMemo<Set<string> | null>(() => {
     if (!hasFilter) return null;
@@ -69,7 +89,14 @@ export default function SkillList() {
       <div className="px-[15px]">
         <Heading>役職一覧</Heading>
 
-        <SearchPanel allTags={allTags} villages={villages} onSearch={setSearchValue} />
+        {/* URL が変わったら remount してパネルの入力値を URL に揃える。 */}
+        <SearchPanel
+          key={searchParams.toString()}
+          allTags={allTags}
+          villages={villages}
+          initial={searchValue}
+          onSearch={onSearch}
+        />
 
         <CampMenu campGroups={campGroups} visibleCodes={visibleCodes} />
 
