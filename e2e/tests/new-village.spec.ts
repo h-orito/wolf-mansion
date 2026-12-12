@@ -157,6 +157,33 @@ test("村人の設定を全てにコピーで役職別テーブルの全行に�
   await expect(page.getByLabel("アクション 制限", { exact: true })).not.toBeChecked();
 });
 
+test("全員無言で役職別テーブルの全行が発言回数 0 になる", async ({ page }) => {
+  await signupAndGotoNewVillage(page);
+
+  await page.getByRole("button", { name: "全員無言" }).click();
+
+  for (const skill of ["村人", "導師", "人狼"]) {
+    await expect(page.getByLabel(`${skill} 制限`, { exact: true })).toBeChecked();
+    await expect(page.getByLabel(`${skill} 発言回数`, { exact: true })).toHaveValue("0");
+  }
+  // 発言種別のテーブルには波及しない
+  await expect(page.getByLabel("人狼の囁き 制限", { exact: true })).not.toBeChecked();
+});
+
+test("導師のみ2発言可で導師だけ 400 * 2、他は発言回数 0 になる", async ({ page }) => {
+  await signupAndGotoNewVillage(page);
+
+  await page.getByRole("button", { name: "導師のみ2発言可" }).click();
+
+  await expect(page.getByLabel("導師 制限", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("導師 発言文字数", { exact: true })).toHaveValue("400");
+  await expect(page.getByLabel("導師 発言回数", { exact: true })).toHaveValue("2");
+  for (const skill of ["村人", "占い師", "人狼"]) {
+    await expect(page.getByLabel(`${skill} 制限`, { exact: true })).toBeChecked();
+    await expect(page.getByLabel(`${skill} 発言回数`, { exact: true })).toHaveValue("0");
+  }
+});
+
 test("発言制限の範囲外入力でエラーが表示される", async ({ page }) => {
   await signupAndGotoNewVillage(page);
 

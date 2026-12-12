@@ -5,8 +5,8 @@ import { inputClass, selectClass } from "~/components/ui/Input";
 import type { SimpleSkillView } from "~/features/skills/api";
 import { RadioRow, RequiredAfterCreationMark, SettingSection } from "./fields";
 import {
-  CopySayRestrictButton,
   SayRestrictionTable,
+  SayRestrictShortcutButtons,
   type SayRestrictRowLabel,
 } from "./SayRestrictionTable";
 import type { NewVillageFormInput } from "./schema";
@@ -142,7 +142,7 @@ export function SpecialRuleSection({ skills }: { skills: SimpleSkillView[] }) {
   return (
     <SettingSection title="特殊ルール向け">
       <FormRow label="発言制限（通常発言）" labelWidth="wide">
-        <CopySayRestrictButton />
+        <SayRestrictShortcutButtons />
         <SayRestrictionTable
           name="sayRestrictList"
           targetHeader="役職"

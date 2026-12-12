@@ -103,24 +103,63 @@ function SayRestrictRow({
   );
 }
 
-/** 役職別の発言制限テーブルの先頭行 (村人) の設定を全行へ反映するボタン。 */
-export function CopySayRestrictButton() {
+type SayRestrictValue = { restrict: boolean; length: number | null; count: number | null };
+
+/** 導師の役職コード。 */
+const GURU_SKILL_CODE = "GURU";
+
+/** 既定の 1 回あたりの発言文字数 (発言回数 0 の行でも入力欄が空にならないよう入れる)。 */
+const DEFAULT_SAY_LENGTH = 400;
+
+/**
+ * 役職別の発言制限テーブルの全行を、行ごとに決めた値で上書きする関数を返す。
+ * 範囲外の値がコピーされた場合もエラーが出るよう、上書き後にまとめて再検証する。
+ */
+function useApplySayRestrict() {
   const { getValues, setValue, trigger } = useFormContext<NewVillageFormInput>();
-  const copyFirstRowToAll = () => {
-    const list = getValues("sayRestrictList");
-    const first = list[0];
-    if (!first) return;
-    list.forEach((_, index) => {
-      setValue(`sayRestrictList.${index}.restrict`, first.restrict, { shouldDirty: true });
-      setValue(`sayRestrictList.${index}.length`, first.length, { shouldDirty: true });
-      setValue(`sayRestrictList.${index}.count`, first.count, { shouldDirty: true });
+  return (resolve: (row: NewVillageFormInput["sayRestrictList"][number]) => SayRestrictValue) => {
+    getValues("sayRestrictList").forEach((row, index) => {
+      const value = resolve(row);
+      setValue(`sayRestrictList.${index}.restrict`, value.restrict, { shouldDirty: true });
+      setValue(`sayRestrictList.${index}.length`, value.length, { shouldDirty: true });
+      setValue(`sayRestrictList.${index}.count`, value.count, { shouldDirty: true });
     });
-    // コピー元が範囲外の値でもコピー先にエラーが出るよう、まとめて再検証する
     void trigger("sayRestrictList");
   };
+}
+
+/** 役職別の発言制限をワンタップで設定するボタン群 (村人の設定を全てにコピー / 全員無言 / 導師のみ2発言可)。 */
+export function SayRestrictShortcutButtons() {
+  const { getValues } = useFormContext<NewVillageFormInput>();
+  const apply = useApplySayRestrict();
+  const silent = (row: SayRestrictValue): SayRestrictValue => ({
+    restrict: true,
+    length: row.length ?? DEFAULT_SAY_LENGTH,
+    count: 0,
+  });
+  const copyFirstRowToAll = () => {
+    const first = getValues("sayRestrictList")[0];
+    if (!first) return;
+    apply(() => ({ restrict: first.restrict, length: first.length, count: first.count }));
+  };
+  const allSilent = () => apply(silent);
+  const onlyGuruTwice = () =>
+    apply((row) =>
+      row.skillCode === GURU_SKILL_CODE
+        ? { restrict: true, length: DEFAULT_SAY_LENGTH, count: 2 }
+        : silent(row),
+    );
   return (
-    <Button variant="info" size="xs" onClick={copyFirstRowToAll}>
-      村人の設定を全てにコピー
-    </Button>
+    <div className="flex flex-wrap gap-[5px]">
+      <Button variant="info" size="xs" onClick={copyFirstRowToAll}>
+        村人の設定を全てにコピー
+      </Button>
+      <Button variant="info" size="xs" onClick={allSilent}>
+        全員無言
+      </Button>
+      <Button variant="info" size="xs" onClick={onlyGuruTwice}>
+        導師のみ2発言可
+      </Button>
+    </div>
   );
 }
