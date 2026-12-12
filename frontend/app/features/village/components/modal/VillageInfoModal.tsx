@@ -273,6 +273,11 @@ export function VillageInfoModal({
             ) : (
               <Row label="役職構成">
                 <span className="whitespace-pre-line">{settings.organization}</span>
+                <div className="mt-[5px]">
+                  <TextLink to={`/skill?village=${village.id}`} target="_blank">
+                    登場する役職の詳細
+                  </TextLink>
+                </div>
               </Row>
             )}
             <Row label="発言制限（通常発言）">
