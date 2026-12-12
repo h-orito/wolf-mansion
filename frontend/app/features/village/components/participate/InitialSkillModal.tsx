@@ -4,7 +4,7 @@ import { Button } from "~/components/ui/Button";
 import { skillDescriptions } from "~/features/skills/descriptions";
 import type { ParticipantSituationView } from "~/features/village/api";
 import { useVillageContext, useVillageId } from "~/features/village/VillageContext";
-import { RestrictionTable, Row } from "../modal/VillageInfoModal";
+import { NormalSayRestrictionTable, RestrictionTable, Row } from "../modal/VillageInfoModal";
 
 const STORAGE_KEY = "already_skill_confirm";
 
@@ -97,17 +97,7 @@ export function InitialSkillModal({
               )}
             </Row>
             <Row label="発言制限（通常発言）">
-              <RestrictionTable
-                headerLabel="役職"
-                rows={(settings.sayRestrictList ?? []).map((r) => ({
-                  name: r.skillName,
-                  isRestrict: r.isRestrict,
-                  length: r.length ?? undefined,
-                  count: r.count ?? undefined,
-                }))}
-                emptyText="制限がかかっている役職はありません。"
-                leadText="制限がかかっている役職のみ表示しています。"
-              />
+              <NormalSayRestrictionTable sayRestrictList={settings.sayRestrictList} />
             </Row>
             <Row label="発言制限（役職発言）">
               <RestrictionTable

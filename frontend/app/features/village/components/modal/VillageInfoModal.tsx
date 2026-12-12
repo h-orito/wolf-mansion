@@ -5,6 +5,7 @@ import { Modal } from "~/components/ui/Modal";
 import { TextLink } from "~/components/ui/TextLink";
 import type { VillageSettingsContent } from "~/features/village/api";
 import { useVillageContext } from "~/features/village/VillageContext";
+import { useSkills } from "~/features/villages/useVillages";
 import { formatStartDatetime } from "~/lib/datetime";
 
 const thClass = "w-[40%] border border-border bg-surface-alt p-[5px] text-left align-top";
@@ -21,22 +22,27 @@ export function Row({ label, children }: { label: string; children: ReactNode })
   );
 }
 
+type RestrictionRow = {
+  name: string;
+  isRestrict: boolean;
+  length: number | undefined;
+  count: number | undefined;
+};
+
 /** 1回あたりの発言文字数 * 1日あたりの発言回数 の制限テーブル。 */
 export function RestrictionTable({
   headerLabel,
   rows,
   emptyText,
   leadText,
+  unrestrictedText = "無制限",
 }: {
   headerLabel: string;
-  rows: {
-    name: string;
-    isRestrict: boolean;
-    length: number | undefined;
-    count: number | undefined;
-  }[];
+  rows: RestrictionRow[];
   emptyText: string;
   leadText: string;
+  /** 制限なしの行の「制限」欄の文言 */
+  unrestrictedText?: string;
 }) {
   if (rows.length === 0) return <span>{emptyText}</span>;
   return (
@@ -54,7 +60,7 @@ export function RestrictionTable({
           {rows.map((row) => (
             <tr key={row.name}>
               <td className={innerTdClass}>{row.name}</td>
-              <td className={innerTdClass}>{row.isRestrict ? "あり" : "無制限"}</td>
+              <td className={innerTdClass}>{row.isRestrict ? "あり" : unrestrictedText}</td>
               <td className={innerTdClass}>
                 {row.isRestrict ? `${row.length} * ${row.count}` : ""}
               </td>
@@ -63,6 +69,64 @@ export function RestrictionTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/**
+ * 発言制限（通常発言）のテーブル。
+ * 村設定には制限ありの役職しか含まれないため、普段は制限ありの役職だけを出す。
+ * 発言回数 0 の役職が全役職の過半数を占める村 (全員無言に近い村) では、0 回の行が並んで
+ * 発言できる役職が埋もれるため、全役職と突き合わせて発言できる役職 (制限なし・1 回以上) だけを出す。
+ */
+export function NormalSayRestrictionTable({
+  sayRestrictList,
+}: {
+  sayRestrictList: VillageSettingsContent["sayRestrictList"] | undefined;
+}) {
+  const { data: skills } = useSkills();
+  const restricts = sayRestrictList ?? [];
+  const silentCount = restricts.filter((r) => r.count === 0).length;
+  const mostlySilent = skills != null && silentCount * 2 > skills.length;
+
+  if (!mostlySilent) {
+    return (
+      <RestrictionTable
+        headerLabel="役職"
+        rows={restricts.map((r) => ({
+          name: r.skillName,
+          isRestrict: r.isRestrict,
+          length: r.length ?? undefined,
+          count: r.count ?? undefined,
+        }))}
+        emptyText="制限がかかっている役職はありません。"
+        leadText="制限がかかっている役職のみ表示しています。"
+      />
+    );
+  }
+  const restrictBySkill = new Map(restricts.map((r) => [r.skillCode, r]));
+  const rows = skills.flatMap((skill): RestrictionRow[] => {
+    const restrict = restrictBySkill.get(skill.code);
+    if (restrict == null) {
+      return [{ name: skill.name, isRestrict: false, length: undefined, count: undefined }];
+    }
+    if (restrict.count === 0) return [];
+    return [
+      {
+        name: restrict.skillName,
+        isRestrict: true,
+        length: restrict.length ?? undefined,
+        count: restrict.count ?? undefined,
+      },
+    ];
+  });
+  return (
+    <RestrictionTable
+      headerLabel="役職"
+      rows={rows}
+      emptyText="発言できる役職はありません。"
+      leadText="発言できる役職のみ表示しています。記載のない役職は通常発言することができません。"
+      unrestrictedText="なし"
+    />
   );
 }
 
@@ -212,17 +276,7 @@ export function VillageInfoModal({
               </Row>
             )}
             <Row label="発言制限（通常発言）">
-              <RestrictionTable
-                headerLabel="役職"
-                rows={(settings.sayRestrictList ?? []).map((r) => ({
-                  name: r.skillName,
-                  isRestrict: r.isRestrict,
-                  length: r.length ?? undefined,
-                  count: r.count ?? undefined,
-                }))}
-                emptyText="制限がかかっている役職はありません。"
-                leadText="制限がかかっている役職のみ表示しています。"
-              />
+              <NormalSayRestrictionTable sayRestrictList={settings.sayRestrictList} />
             </Row>
             <Row label="発言制限（役職発言）">
               <RestrictionTable
