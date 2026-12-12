@@ -191,7 +191,6 @@ export function CharachipSection({
                     ))}
               </select>
               <Button
-                variant="default"
                 className="shrink-0"
                 disabled={isLoading || charas.length === 0}
                 onClick={() => setDummyModalOpen(true)}
