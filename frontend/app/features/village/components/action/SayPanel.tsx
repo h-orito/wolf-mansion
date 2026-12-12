@@ -13,7 +13,7 @@ import { useVillageContext } from "~/features/village/VillageContext";
 import { allParticipants, resolveParticipantName } from "~/features/village/participants";
 import { useDisplaySettings } from "~/features/village/displaySettings";
 import { MessageType } from "~/features/village/components/message/messageType";
-import { CharaSelectGrid, CharaSelectModal } from "../chara/CharaSelectModal";
+import { CharaSelectGrid, CharaSelectModal } from "~/features/charachips/CharaSelectModal";
 import { MessageCard, type ReplyDraft } from "../message/MessageCard";
 import { useSayState } from "./useSayState";
 export type { ReplyDraft };

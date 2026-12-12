@@ -20,7 +20,10 @@ export function useCharachipDetail(id: number) {
   });
 }
 
-/** 複数キャラチップの詳細をまとめて取得し、ids の並び順に各キャラ一覧を連結する。 */
+/**
+ * 複数キャラチップの詳細をまとめて取得する。
+ * charachips は取得済みのキャラチップ、charas はその各キャラ一覧を連結したもの (どちらも ids の並び順)。
+ */
 export function useCharachipDetails(ids: number[]) {
   return useQueries({
     queries: ids.map((id) => ({
@@ -31,6 +34,7 @@ export function useCharachipDetails(ids: number[]) {
     })),
     combine: (results) => ({
       isLoading: results.some((r) => r.isLoading),
+      charachips: results.flatMap((r) => (r.data ? [r.data] : [])),
       charas: results.flatMap((r) => r.data?.charas.list ?? []),
     }),
   });
