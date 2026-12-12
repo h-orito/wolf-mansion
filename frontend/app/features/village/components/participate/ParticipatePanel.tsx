@@ -18,7 +18,12 @@ import { useVillageContext } from "~/features/village/VillageContext";
 import { useVillageInvalidate } from "~/features/village/useVillage";
 import { useVillageScroll } from "~/features/village/useVillageScroll";
 import { ApiError } from "~/lib/api";
-import { CharaSelectGrid, CharaSelectModal, type SelectableChara } from "../chara/CharaSelectModal";
+import {
+  CharaSelectGrid,
+  CharaSelectGroup,
+  CharaSelectModal,
+  type SelectableChara,
+} from "~/features/charachips/CharaSelectModal";
 import { toMessageHtml } from "../message/message";
 
 const OMAKASE = "LEFTOVER";
@@ -378,13 +383,12 @@ export function ParticipatePanel({ mySituation }: { mySituation: ParticipantSitu
       >
         {favoriteChipGroups.length === 0 && <p>選択可能なお気に入りキャラがいません。</p>}
         {favoriteChipGroups.map(({ chip, charas: chipCharas }) => (
-          <div key={chip.id} className="mb-[10px]">
-            <h5 className="mb-[5px] font-bold">{chip.name}</h5>
-            <CharaSelectGrid
-              charas={chipCharas}
-              onSelect={(c) => selectFavoriteChara(chip.id, c)}
-            />
-          </div>
+          <CharaSelectGroup
+            key={chip.id}
+            title={chip.name}
+            charas={chipCharas}
+            onSelect={(c) => selectFavoriteChara(chip.id, c)}
+          />
         ))}
       </CharaSelectModal>
       {step === "confirm" && (

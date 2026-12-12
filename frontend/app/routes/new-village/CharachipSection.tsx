@@ -17,6 +17,8 @@ import {
 } from "~/features/village-form/fields";
 import type { NewVillageFormInput } from "~/features/village-form/schema";
 
+import { DummyCharaSelectModal } from "./DummyCharaSelectModal";
+
 /** オリジナルダミーキャラ画像のサイズ上限 (バイト)。正本は backend `NewVillageFormValidator`。 */
 const ORIGINAL_IMAGE_MAX_BYTES = 100000;
 const ORIGINAL_IMAGE_SIZE_MESSAGE = "ダミーキャラ画像は100kByte以内の画像を指定してください";
@@ -44,7 +46,12 @@ export function CharachipSection({
   });
   const dummyCharaId = useWatch<NewVillageFormInput, "dummyCharaId">({ name: "dummyCharaId" });
   const { data: charachips } = useCharachipList();
-  const { charas, isLoading } = useCharachipDetails(shouldOriginalImage ? [] : characterSetId);
+  const {
+    charachips: selectedCharachips,
+    charas,
+    isLoading,
+  } = useCharachipDetails(shouldOriginalImage ? [] : characterSetId);
+  const [dummyModalOpen, setDummyModalOpen] = useState(false);
   // キャラセットをユーザーが変更した直後の候補確定を、初期表示時の候補確定と区別する
   // (ユーザー変更時のみ既定発言の上書きを confirm で確認する)
   const manualChangeRef = useRef(false);
@@ -156,22 +163,51 @@ export function CharachipSection({
             {characterSetError && <p className={fieldErrorClass}>{characterSetError.message}</p>}
           </FormRow>
           <FormRow label="ダミーキャラ" htmlFor="dummyCharaId" labelWidth="wide">
-            <select
-              id="dummyCharaId"
-              className={selectClass}
-              value={dummyCharaId ?? ""}
-              onChange={(e) => {
-                const chara = charas.find((c) => c.id === Number(e.target.value));
-                if (chara) applyDummyChara(chara, true);
+            <div className="flex items-center gap-[5px]">
+              <select
+                id="dummyCharaId"
+                className={selectClass}
+                value={dummyCharaId ?? ""}
+                onChange={(e) => {
+                  const chara = charas.find((c) => c.id === Number(e.target.value));
+                  if (chara) applyDummyChara(chara, true);
+                }}
+              >
+                {isLoading && <option value="">読み込み中</option>}
+                {selectedCharachips.length >= 2
+                  ? selectedCharachips.map((chip) => (
+                      <optgroup key={chip.id} label={chip.name}>
+                        {chip.charas.list.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))
+                  : charas.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+              </select>
+              <Button
+                variant="default"
+                className="shrink-0"
+                disabled={isLoading || charas.length === 0}
+                onClick={() => setDummyModalOpen(true)}
+              >
+                画像から選択
+              </Button>
+            </div>
+            <DummyCharaSelectModal
+              open={dummyModalOpen}
+              charachips={selectedCharachips}
+              onClose={() => setDummyModalOpen(false)}
+              onSelect={(chara) => {
+                applyDummyChara(chara, true);
+                setDummyModalOpen(false);
               }}
-            >
-              {isLoading && <option value="">読み込み中</option>}
-              {charas.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            />
           </FormRow>
         </>
       )}

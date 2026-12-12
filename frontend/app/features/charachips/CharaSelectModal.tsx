@@ -48,6 +48,24 @@ export function CharaSelectGrid<T extends SelectableChara>({
   );
 }
 
+/** 見出し (キャラチップ名など) 付きの CharaSelectGrid。 */
+export function CharaSelectGroup<T extends SelectableChara>({
+  title,
+  charas,
+  onSelect,
+}: {
+  title: string;
+  charas: T[];
+  onSelect: (chara: T) => void;
+}) {
+  return (
+    <div className="mb-[10px]">
+      <h5 className="mb-[5px] font-bold">{title}</h5>
+      <CharaSelectGrid charas={charas} onSelect={onSelect} />
+    </div>
+  );
+}
+
 /**
  * キャラを画像から選ぶモーダルの枠。中身は CharaSelectGrid (必要なら見出し付きで複数) を置く。
  * 選択後に閉じるかどうかは呼び出し側が onSelect で決める。
