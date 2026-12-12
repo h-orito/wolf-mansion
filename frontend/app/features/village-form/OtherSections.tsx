@@ -5,7 +5,7 @@ import { inputClass, selectClass } from "~/components/ui/Input";
 import type { SimpleSkillView } from "~/features/skills/api";
 import { RadioRow, RequiredAfterCreationMark, SettingSection } from "./fields";
 import {
-  SayRestrictionTable,
+  CollapsibleSayRestriction,
   SayRestrictShortcutButtons,
   type SayRestrictRowLabel,
 } from "./SayRestrictionTable";
@@ -143,20 +143,24 @@ export function SpecialRuleSection({ skills }: { skills: SimpleSkillView[] }) {
     <SettingSection title="特殊ルール向け">
       <FormRow label="発言制限（通常発言）" labelWidth="wide">
         <SayRestrictShortcutButtons />
-        <SayRestrictionTable
+        <CollapsibleSayRestriction
+          label="通常発言の制限を表示"
           name="sayRestrictList"
           targetHeader="役職"
           rows={skills.map((s) => ({ key: s.code, label: s.name }))}
-        />
-        {sayRestrictNote}
+        >
+          {sayRestrictNote}
+        </CollapsibleSayRestriction>
       </FormRow>
       <FormRow label="発言制限（役職発言）" labelWidth="wide">
-        <SayRestrictionTable
+        <CollapsibleSayRestriction
+          label="役職発言の制限を表示"
           name="skillSayRestrictList"
           targetHeader="発言種別"
           rows={toMessageTypeRows(SKILL_SAY_MESSAGE_TYPES)}
-        />
-        {sayRestrictNote}
+        >
+          {sayRestrictNote}
+        </CollapsibleSayRestriction>
       </FormRow>
       <RadioRow
         name="openVote"
@@ -198,12 +202,14 @@ export function RpSection() {
         ]}
       />
       <FormRow label="発言制限（RP発言）" labelWidth="wide">
-        <SayRestrictionTable
+        <CollapsibleSayRestriction
+          label="RP発言の制限を表示"
           name="rpSayRestrictList"
           targetHeader="発言種別"
           rows={toMessageTypeRows(RP_SAY_MESSAGE_TYPES)}
-        />
-        {sayRestrictNote}
+        >
+          {sayRestrictNote}
+        </CollapsibleSayRestriction>
       </FormRow>
     </SettingSection>
   );

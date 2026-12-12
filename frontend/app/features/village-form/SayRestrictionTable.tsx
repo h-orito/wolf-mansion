@@ -1,6 +1,8 @@
-import { useFormContext, useWatch } from "react-hook-form";
+import { type ReactNode, useState } from "react";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 
 import { Button } from "~/components/ui/Button";
+import { Disclosure } from "~/components/ui/Disclosure";
 import { fieldErrorClass } from "~/components/ui/Form";
 import type { NewVillageFormInput } from "./schema";
 
@@ -49,6 +51,45 @@ export function SayRestrictionTable({
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * 発言制限テーブルを折りたたみ表示にしたもの。閉じていても制限ありの行数を要約で示し、
+ * テーブル内に検証エラーがあるときは見えるように自動で開く。
+ */
+export function CollapsibleSayRestriction({
+  label,
+  name,
+  targetHeader,
+  rows,
+  children,
+}: {
+  /** 開閉ボタンの文言 (同じフォームに複数あるため対象がわかるようにする) */
+  label: string;
+  name: SayRestrictListName;
+  targetHeader: string;
+  rows: SayRestrictRowLabel[];
+  /** テーブルの下に出す補足 (開いているときのみ表示) */
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const list = useWatch<NewVillageFormInput>({ name }) as { restrict: boolean }[] | undefined;
+  const { errors } = useFormState<NewVillageFormInput>({ name });
+  // エラーがある間は開いたままにする (閉じるとエラー箇所が見えなくなるため)。
+  // エラー解消後も入力中の表が急に閉じないよう、開閉 state 自体を開に寄せる。
+  const hasError = errors[name] != null;
+  if (hasError && !open) setOpen(true);
+  const restrictedCount = (list ?? []).filter((row) => row.restrict).length;
+  const summary =
+    restrictedCount === 0
+      ? "制限なし"
+      : `${restrictedCount}/${rows.length} ${targetHeader}に制限あり`;
+  return (
+    <Disclosure label={label} summary={summary} open={open} onOpenChange={setOpen}>
+      <SayRestrictionTable name={name} targetHeader={targetHeader} rows={rows} />
+      {children}
+    </Disclosure>
   );
 }
 

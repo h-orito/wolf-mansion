@@ -24,6 +24,13 @@ async function signupAndGotoNewVillage(page: import("@playwright/test").Page) {
   await expect(page.getByRole("heading", { name: "村作成" })).toBeVisible();
 }
 
+/** 折りたたまれている発言制限テーブル (通常発言 / 役職発言 / RP発言) をすべて開く。 */
+async function openSayRestrictions(page: import("@playwright/test").Page) {
+  for (const name of ["通常発言の制限を表示", "役職発言の制限を表示", "RP発言の制限を表示"]) {
+    await page.getByRole("button", { name }).click();
+  }
+}
+
 test("未ログインで村作成ページに来ると /login にリダイレクトされる", async ({ page }) => {
   await page.goto("new-village");
   await expect(page).toHaveURL(/\/login\?returnTo=/);
@@ -121,6 +128,11 @@ test("キャラチップ利用の切替でキャラセット選択と案内が�
 test("発言制限のチェックで入力の有効/無効が切り替わる", async ({ page }) => {
   await signupAndGotoNewVillage(page);
 
+  // 初期状態は折りたたまれていて、要約だけが出る
+  await expect(page.getByLabel("村人 発言文字数", { exact: true })).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "通常発言の制限を表示" })).toContainText("制限なし");
+  await openSayRestrictions(page);
+
   // 3 テーブル (役職別 / 発言種別 / RP) が表示される
   await expect(page.getByLabel("村人 発言文字数", { exact: true })).toBeVisible();
   await expect(page.getByLabel("人狼の囁き 発言文字数", { exact: true })).toBeVisible();
@@ -143,6 +155,7 @@ test("発言制限のチェックで入力の有効/無効が切り替わる", a
 
 test("村人の設定を全てにコピーで役職別テーブルの全行に反映される", async ({ page }) => {
   await signupAndGotoNewVillage(page);
+  await openSayRestrictions(page);
 
   await page.getByLabel("村人 制限", { exact: true }).check();
   await page.getByLabel("村人 発言文字数", { exact: true }).fill("200");
@@ -159,6 +172,7 @@ test("村人の設定を全てにコピーで役職別テーブルの全行に�
 
 test("全員無言で役職別テーブルの全行が発言回数 0 になる", async ({ page }) => {
   await signupAndGotoNewVillage(page);
+  await openSayRestrictions(page);
 
   await page.getByRole("button", { name: "全員無言" }).click();
 
@@ -172,6 +186,7 @@ test("全員無言で役職別テーブルの全行が発言回数 0 になる",
 
 test("導師のみ2発言可で導師だけ 400 * 2、他は発言回数 0 になる", async ({ page }) => {
   await signupAndGotoNewVillage(page);
+  await openSayRestrictions(page);
 
   await page.getByRole("button", { name: "導師のみ2発言可" }).click();
 
@@ -184,8 +199,19 @@ test("導師のみ2発言可で導師だけ 400 * 2、他は発言回数 0 に�
   }
 });
 
+test("折りたたんだままショートカットを押すと要約が更新される", async ({ page }) => {
+  await signupAndGotoNewVillage(page);
+
+  await page.getByRole("button", { name: "全員無言" }).click();
+  const toggle = page.getByRole("button", { name: "通常発言の制限を表示" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).not.toContainText("制限なし");
+  await expect(toggle).toContainText("役職に制限あり");
+});
+
 test("発言制限の範囲外入力でエラーが表示される", async ({ page }) => {
   await signupAndGotoNewVillage(page);
+  await openSayRestrictions(page);
 
   await page.getByLabel("村人 制限", { exact: true }).check();
   await page.getByLabel("村人 発言文字数", { exact: true }).fill("500");
