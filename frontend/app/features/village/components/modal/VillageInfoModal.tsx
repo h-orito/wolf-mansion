@@ -124,7 +124,7 @@ export function NormalSayRestrictionTable({
       headerLabel="役職"
       rows={rows}
       emptyText="発言できる役職はありません。"
-      leadText="発言回数が0の役職の方が多いため、発言できる役職のみ表示しています。"
+      leadText="発言できる役職のみ表示しています。記載のない役職は通常発言することができません。"
       unrestrictedText="なし"
     />
   );
