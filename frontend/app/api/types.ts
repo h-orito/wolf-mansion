@@ -700,7 +700,7 @@ export interface paths {
     };
     get?: never;
     put: operations["modifyVillageFaceTypes"];
-    post: operations["addVillageFaceType"];
+    post: operations["addVillageFaceTypes"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1624,6 +1624,9 @@ export interface components {
       convertDisable?: boolean | null;
       message: string | null;
       target?: string | null;
+    };
+    VillageAddFaceTypesRequest: {
+      faceTypeNames: string[] | null;
     };
     VillageAdminLeaveRequest: {
       /** Format: int32 */
@@ -3347,7 +3350,7 @@ export interface operations {
       };
     };
   };
-  addVillageFaceType: {
+  addVillageFaceTypes: {
     parameters: {
       query?: never;
       header?: never;
@@ -3359,9 +3362,8 @@ export interface operations {
     requestBody?: {
       content: {
         "multipart/form-data": {
-          faceTypeName: string;
-          /** Format: binary */
-          image: string;
+          images: string[];
+          request: components["schemas"]["VillageAddFaceTypesRequest"];
         };
       };
     };
