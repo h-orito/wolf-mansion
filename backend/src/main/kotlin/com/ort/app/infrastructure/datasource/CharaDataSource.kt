@@ -143,8 +143,14 @@ class CharaDataSource(
         charaImageId: Int,
         faceTypeName: String,
         isDisplay: Boolean,
+        displayOrder: Int,
     ) {
-        updateOriginalCharaImageName(charaImageId, faceTypeName, isDisplay)
+        val ci = OriginalCharaImage()
+        ci.originalCharaImageId = charaImageId
+        ci.faceTypeName = faceTypeName
+        ci.isDisplay = isDisplay
+        ci.displayOrder = displayOrder
+        originalCharaImageBhv.update(ci)
     }
 
     private fun selectOriginalCharaGroups(ids: List<Int>): ListResultBean<OriginalCharaGroup> {
@@ -159,7 +165,7 @@ class CharaDataSource(
                     it.query().addOrderBy_OriginalCharaId_Asc()
                 }.withNestedReferrer {
                     it.loadOriginalCharaImage { ociCB ->
-                        ociCB.query().addOrderBy_OriginalCharaImageId_Asc()
+                        ociCB.query().addOrderBy_DisplayOrder_Asc().addOrderBy_OriginalCharaImageId_Asc()
                     }
                 }
         }
@@ -222,7 +228,7 @@ class CharaDataSource(
                     it.query().addOrderBy_OriginalCharaId_Asc()
                 }.withNestedReferrer { charaLoader ->
                     charaLoader.loadOriginalCharaImage {
-                        it.query().addOrderBy_OriginalCharaImageId_Asc()
+                        it.query().addOrderBy_DisplayOrder_Asc().addOrderBy_OriginalCharaImageId_Asc()
                     }
                 }
         }
@@ -266,7 +272,7 @@ class CharaDataSource(
             }
         originalCharaBhv.load(charaList) {
             it.loadOriginalCharaImage { cb ->
-                cb.query().addOrderBy_OriginalCharaImageId_Asc()
+                cb.query().addOrderBy_DisplayOrder_Asc().addOrderBy_OriginalCharaImageId_Asc()
             }
         }
         return charaList
@@ -280,7 +286,7 @@ class CharaDataSource(
             }
         originalCharaBhv.load(charaList) {
             it.loadOriginalCharaImage { cb ->
-                cb.query().addOrderBy_OriginalCharaImageId_Asc()
+                cb.query().addOrderBy_DisplayOrder_Asc().addOrderBy_OriginalCharaImageId_Asc()
             }
         }
         return charaList
@@ -310,7 +316,7 @@ class CharaDataSource(
         val chara = optChara.get()
         originalCharaBhv.load(chara) {
             it.loadOriginalCharaImage { charaImageCB ->
-                charaImageCB.query().addOrderBy_OriginalCharaImageId_Asc()
+                charaImageCB.query().addOrderBy_DisplayOrder_Asc().addOrderBy_OriginalCharaImageId_Asc()
             }
         }
         return chara
@@ -347,9 +353,16 @@ class CharaDataSource(
         ci.charaImgUrl = "https://placehold.jp/60x60.png"
         ci.faceTypeName = faceTypeName
         ci.isDisplay = true
+        ci.displayOrder = nextOriginalCharaImageDisplayOrder(charaId)
         originalCharaImageBhv.insert(ci)
         return ci.originalCharaImageId
     }
+
+    private fun nextOriginalCharaImageDisplayOrder(charaId: Int): Int =
+        originalCharaImageBhv
+            .selectList { it.query().setOriginalCharaId_Equal(charaId) }
+            .maxOfOrNull { it.displayOrder }
+            ?.plus(1) ?: 1
 
     private fun updateOriginalCharaImageUrl(
         charaImageId: Int,
@@ -358,18 +371,6 @@ class CharaDataSource(
         val ci = OriginalCharaImage()
         ci.originalCharaImageId = charaImageId
         ci.charaImgUrl = url
-        originalCharaImageBhv.update(ci)
-    }
-
-    private fun updateOriginalCharaImageName(
-        charaImageId: Int,
-        name: String,
-        isDisplay: Boolean,
-    ) {
-        val ci = OriginalCharaImage()
-        ci.originalCharaImageId = charaImageId
-        ci.faceTypeName = name
-        ci.isDisplay = isDisplay
         originalCharaImageBhv.update(ci)
     }
 

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 
+/** 表情差分の一括編集。list の順がそのまま並び順になる。 */
 data class VillageModifyFaceTypesRequest(
     @field:Valid
     @field:NotNull

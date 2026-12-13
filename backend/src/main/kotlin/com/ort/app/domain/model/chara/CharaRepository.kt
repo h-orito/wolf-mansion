@@ -51,5 +51,6 @@ interface CharaRepository {
         charaImageId: Int,
         faceTypeName: String,
         isDisplay: Boolean,
+        displayOrder: Int,
     )
 }
