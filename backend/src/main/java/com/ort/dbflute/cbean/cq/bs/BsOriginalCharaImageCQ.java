@@ -173,6 +173,26 @@ public class BsOriginalCharaImageCQ extends AbstractBsOriginalCharaImageCQ {
      */
     public BsOriginalCharaImageCQ addOrderBy_IsDisplay_Desc() { regOBD("IS_DISPLAY"); return this; }
 
+    protected ConditionValue _displayOrder;
+    public ConditionValue xdfgetDisplayOrder()
+    { if (_displayOrder == null) { _displayOrder = nCV(); }
+      return _displayOrder; }
+    protected ConditionValue xgetCValueDisplayOrder() { return xdfgetDisplayOrder(); }
+
+    /**
+     * Add order-by as ascend. <br>
+     * DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)}
+     * @return this. (NotNull)
+     */
+    public BsOriginalCharaImageCQ addOrderBy_DisplayOrder_Asc() { regOBA("DISPLAY_ORDER"); return this; }
+
+    /**
+     * Add order-by as descend. <br>
+     * DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)}
+     * @return this. (NotNull)
+     */
+    public BsOriginalCharaImageCQ addOrderBy_DisplayOrder_Desc() { regOBD("DISPLAY_ORDER"); return this; }
+
     protected ConditionValue _registerDatetime;
     public ConditionValue xdfgetRegisterDatetime()
     { if (_registerDatetime == null) { _registerDatetime = nCV(); }

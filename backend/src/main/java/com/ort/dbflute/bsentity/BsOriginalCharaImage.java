@@ -44,6 +44,9 @@ public abstract class BsOriginalCharaImage extends AbstractEntity implements Dom
     /** IS_DISPLAY: {NotNull, BIT, classification=Flg} */
     protected Boolean _isDisplay;
 
+    /** DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)} */
+    protected Integer _displayOrder;
+
     /** REGISTER_DATETIME: {NotNull, DATETIME(19)} */
     protected java.time.LocalDateTime _registerDatetime;
 
@@ -230,6 +233,7 @@ public abstract class BsOriginalCharaImage extends AbstractEntity implements Dom
         sb.append(dm).append(xfND(_faceTypeName));
         sb.append(dm).append(xfND(_charaImgUrl));
         sb.append(dm).append(xfND(_isDisplay));
+        sb.append(dm).append(xfND(_displayOrder));
         sb.append(dm).append(xfND(_registerDatetime));
         sb.append(dm).append(xfND(_registerTrace));
         sb.append(dm).append(xfND(_updateDatetime));
@@ -359,6 +363,26 @@ public abstract class BsOriginalCharaImage extends AbstractEntity implements Dom
         checkClassificationCode("IS_DISPLAY", CDef.DefMeta.Flg, isDisplay);
         registerModifiedProperty("isDisplay");
         _isDisplay = isDisplay;
+    }
+
+    /**
+     * [get] DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)} <br>
+     * 並び順
+     * @return The value of the column 'DISPLAY_ORDER'. (basically NotNull if selected: for the constraint)
+     */
+    public Integer getDisplayOrder() {
+        checkSpecifiedProperty("displayOrder");
+        return _displayOrder;
+    }
+
+    /**
+     * [set] DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)} <br>
+     * 並び順
+     * @param displayOrder The value of the column 'DISPLAY_ORDER'. (basically NotNull if update: for the constraint)
+     */
+    public void setDisplayOrder(Integer displayOrder) {
+        registerModifiedProperty("displayOrder");
+        _displayOrder = displayOrder;
     }
 
     /**

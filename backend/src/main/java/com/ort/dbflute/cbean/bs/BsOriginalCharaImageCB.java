@@ -343,6 +343,11 @@ public class BsOriginalCharaImageCB extends AbstractConditionBean {
          */
         public SpecifiedColumn columnIsDisplay() { return doColumn("IS_DISPLAY"); }
         /**
+         * DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)}
+         * @return The information object of specified column. (NotNull)
+         */
+        public SpecifiedColumn columnDisplayOrder() { return doColumn("DISPLAY_ORDER"); }
+        /**
          * REGISTER_DATETIME: {NotNull, DATETIME(19)}
          * @return The information object of specified column. (NotNull)
          */
