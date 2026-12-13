@@ -644,6 +644,8 @@
             name="CHARA_IMG_URL" required="true" size="100" type="VARCHAR"/>
         <column comment="使用するか" dbType="BIT" javaType="Boolean"
             name="IS_DISPLAY" required="true" type="BIT"/>
+        <column comment="並び順" dbType="INT UNSIGNED" javaType="Integer"
+            name="DISPLAY_ORDER" required="true" size="10" type="INTEGER"/>
         <column comment="登録日時" dbType="DATETIME"
             javaType="java.time.LocalDateTime" name="REGISTER_DATETIME"
             required="true" size="19" type="TIMESTAMP"/>

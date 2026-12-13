@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+/** input の accept 属性 (".png,image/*" 形式) にファイルが合うか。ドロップ時の絞り込みに使う。 */
+export function acceptsFile(file: File, accept?: string): boolean {
+  if (!accept) return true;
+  return accept
+    .split(",")
+    .map((s) => s.trim())
+    .some(
+      (a) =>
+        (a.startsWith(".") && file.name.toLowerCase().endsWith(a.toLowerCase())) ||
+        (a.endsWith("/*") && file.type.startsWith(a.replace("/*", "/"))) ||
+        file.type === a,
+    );
+}
+
 type FileUploadProps = {
   accept?: string;
   maxSizeBytes?: number;
@@ -79,16 +93,7 @@ export function FileUpload({
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files?.[0] ?? null;
-    if (file && accept) {
-      const accepted = accept.split(",").map((s) => s.trim());
-      const match = accepted.some(
-        (a) =>
-          (a.startsWith(".") && file.name.toLowerCase().endsWith(a.toLowerCase())) ||
-          (a.endsWith("/*") && file.type.startsWith(a.replace("/*", "/"))) ||
-          file.type === a,
-      );
-      if (!match) return;
-    }
+    if (file && !acceptsFile(file, accept)) return;
     handleFile(file);
     if (inputRef.current) inputRef.current.value = "";
   };

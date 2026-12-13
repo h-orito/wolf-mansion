@@ -1,5 +1,6 @@
 package com.ort.app.api.village
 
+import com.ort.app.api.village.request.VillageAddFaceTypesRequest
 import com.ort.app.api.village.request.VillageChangeNameRequest
 import com.ort.app.api.village.request.VillageMemoRequest
 import com.ort.app.api.village.request.VillageModifyFaceTypesRequest
@@ -16,6 +17,7 @@ import com.ort.app.fw.util.CharaImageType
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -72,32 +74,38 @@ class VillageRpRestController(
         villageService.changeMemo(myself, request.memo!!)
     }
 
-    /** 表情差分を追加する（原画村限定）。 */
-    @Operation(operationId = "addVillageFaceType")
-    @PostMapping("/face-types", consumes = ["multipart/form-data"])
+    /**
+     * 表情差分をまとめて追加する（原画村限定）。JSON part (`request`) の名前と
+     * 画像 part (`images`) を同じ順で対応させる。全件を検証してから登録する。
+     */
+    @Operation(operationId = "addVillageFaceTypes")
+    @PostMapping("/face-types", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun addFaceType(
+    fun addFaceTypes(
         @AuthenticationPrincipal principal: JwtPrincipal?,
         @PathVariable id: Int,
-        @RequestPart faceTypeName: String,
-        @RequestPart image: MultipartFile,
+        @RequestPart @Valid request: VillageAddFaceTypesRequest,
+        @RequestPart images: List<MultipartFile>,
     ) {
         val (village, myself) = resolveParticipant(principal, id)
         if (!rpSituation(village, myself).canAddImage) {
             throw WolfMansionBusinessException("表情差分を追加できません")
         }
-        validateFaceTypeName(faceTypeName)
-        validateImage(image)
-        charaService.registerOriginalCharaImage(
+        val names = request.faceTypeNames!!
+        if (names.size != images.size) {
+            throw WolfMansionBusinessException("表情差分名と画像の数が一致しません")
+        }
+        names.forEach { validateFaceTypeName(it) }
+        images.forEach { validateImage(it) }
+        val charachipId =
             village.setting.chara.charachipIds
-                .first(),
-            myself.charaId,
-            faceTypeName,
-            image,
-        )
+                .first()
+        names.zip(images).forEach { (name, image) ->
+            charaService.registerOriginalCharaImage(charachipId, myself.charaId, name, image)
+        }
     }
 
-    /** 表情差分を一括編集する（原画村限定）。 */
+    /** 表情差分の名前・表示有無・並び順を一括編集する（原画村限定）。並び順は list の順。 */
     @Operation(operationId = "modifyVillageFaceTypes")
     @PutMapping("/face-types")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -117,12 +125,17 @@ class VillageRpRestController(
             chara.images.list
                 .map { it.faceType.code }
                 .toSet()
-        request.list!!.forEach { item ->
-            if (item.code!! !in ownCodes) {
-                throw WolfMansionBusinessException("自分のキャラの表情差分のみ編集できます")
-            }
-            charaService.updateOriginalCharaImage(item.code, item.name!!, item.isDisplay!!)
+        val items = request.list!!
+        if (items.any { it.code!! !in ownCodes }) {
+            throw WolfMansionBusinessException("自分のキャラの表情差分のみ編集できます")
         }
+        if (items.map { it.code }.toSet().size != items.size) {
+            throw WolfMansionBusinessException("表情差分が重複しています")
+        }
+        charaService.modifyOriginalCharaImages(
+            chara,
+            items.map { CharaService.OriginalCharaImageModification(it.code!!, it.name!!, it.isDisplay!!) },
+        )
     }
 
     private fun validateFaceTypeName(name: String) {

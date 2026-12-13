@@ -1441,7 +1441,7 @@
     },
     "/api/v1/villages/{id}/face-types": {
       "post": {
-        "operationId": "addVillageFaceType",
+        "operationId": "addVillageFaceTypes",
         "parameters": [
           {
             "in": "path",
@@ -1459,15 +1459,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "faceTypeName": {
-                    "type": "string"
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
                   },
-                  "image": {
-                    "type": "string",
-                    "format": "binary"
+                  "request": {
+                    "$ref": "#/components/schemas/VillageAddFaceTypesRequest"
                   }
                 },
-                "required": ["faceTypeName", "image"]
+                "required": ["images", "request"]
               }
             }
           }
@@ -4389,6 +4392,20 @@
           }
         },
         "required": ["message"]
+      },
+      "VillageAddFaceTypesRequest": {
+        "type": "object",
+        "properties": {
+          "faceTypeNames": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1
+          }
+        },
+        "required": ["faceTypeNames"]
       },
       "VillageAdminLeaveRequest": {
         "type": "object",

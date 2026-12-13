@@ -6,13 +6,12 @@ import { loginApi, uniqueUserId } from "./helpers/provision";
 /**
  * オリジナルキャラチップ村の e2e。
  * master で村作成画面から村を建て → 新規ユーザーで入村 (画像アップロード)
- * → 表情差分追加 (SSR、REST 未実装のため) → 画像配信確認 → 廃村して後片付け。
+ * → 画像配信確認 → 表情差分のまとめて追加・並び替え → 廃村して後片付け。
  *
  * 前提: docker-compose の nginx が起動していること (画像配信)。
  */
 
 const API = "/wolf-mansion-api/api/v1";
-const SSR = "/wolf-mansion-api";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEST_IMAGE = path.resolve(__dirname, "fixtures/test-chara.png");
 
@@ -34,7 +33,7 @@ async function signupViaUi(page: Page, userId: string, password: string) {
   await expect(page.getByText(`ユーザID: ${userId}`)).toBeVisible({ timeout: 15000 });
 }
 
-test("オリジナルキャラチップ村: 作成 → 入村 (画像) → 表情差分追加 → 画像配信確認 → 廃村", async ({
+test("オリジナルキャラチップ村: 作成 → 入村 (画像) → 表情差分のまとめて追加・並び替え → 廃村", async ({
   page,
 }) => {
   // --- master でログインして村作成ページへ ---
@@ -139,59 +138,55 @@ test("オリジナルキャラチップ村: 作成 → 入村 (画像) → 表�
     const imageRes = await page.request.get(normalImage.url);
     expect(imageRes.ok(), `画像配信失敗: ${normalImage.url} → ${imageRes.status()}`).toBe(true);
 
-    // --- SSR 経由で表情差分追加 (REST 未実装のため API 呼び出し) ---
-    const loginPage = await page.request.get(`${SSR}/login`);
-    const loginHtml = await loginPage.text();
-    const csrfMatch = loginHtml.match(/name="_csrf"[^>]*value="([^"]+)"/);
-    if (csrfMatch) {
-      await page.request.post(`${SSR}/login`, {
-        form: { userId: joinUserId, password: "testpass1", _csrf: csrfMatch[1] },
-      });
+    // --- 表情差分をまとめて追加 (2 枚) ---
+    await page.reload();
+    // 表情差分パネル内の要素は名前で一意に引けるので page から直接たどる
+    const facePanel = page;
+    await expect(page.getByText("表情差分追加")).toBeVisible({ timeout: 15000 });
+    const imageBuffer = (await import("node:fs")).readFileSync(TEST_IMAGE);
+    await facePanel.locator('input[type="file"][multiple]').setInputFiles([
+      { name: "smile.png", mimeType: "image/png", buffer: imageBuffer },
+      { name: "angry.png", mimeType: "image/png", buffer: imageBuffer },
+    ]);
+    const addButton = facePanel.getByRole("button", { name: "2枚を追加する" });
+    // 名前は空で始まり、全部入れるまで追加できない
+    await expect(addButton).toBeDisabled();
+    await facePanel.getByLabel("追加する表情差分名 1").fill("笑顔");
+    await facePanel.getByLabel("追加する表情差分名 2").fill("怒り");
+    await addButton.click();
+    await expect(facePanel.getByLabel("並び替え 怒り")).toBeVisible({ timeout: 15000 });
 
-      const villagePageRes = await page.request.get(`${SSR}/village/${villageId}`);
-      const villageCsrfMatch = (await villagePageRes.text()).match(
-        /name="_csrf"[^>]*value="([^"]+)"/,
-      );
+    const faceNames = async () => {
+      const res = await page.request.get(`${API}/villages/${villageId}/situation/me`);
+      expect(res.ok()).toBe(true);
+      const body = (await res.json()) as {
+        myself: { chara: { images: { list: { url: string; faceType: { name: string } }[] } } };
+      };
+      return body.myself.chara.images.list;
+    };
+    const added = await faceNames();
+    expect(added.map((i) => i.faceType.name)).toEqual(["通常", "笑顔", "怒り"]);
+    const angryRes = await page.request.get(added[2].url);
+    expect(angryRes.ok(), `表情差分画像配信失敗: ${added[2].url}`).toBe(true);
 
-      if (villageCsrfMatch) {
-        const faceRes = await page.request.post(
-          `${SSR}/village/${villageId}/add-face-type`,
-          {
-            multipart: {
-              faceTypeName: "怒り",
-              image: {
-                name: "angry-face.png",
-                mimeType: "image/png",
-                buffer: (await import("node:fs")).readFileSync(TEST_IMAGE),
-              },
-              _csrf: villageCsrfMatch[1],
-            },
-          },
-        );
-        expect(faceRes.ok(), `表情差分追加失敗: ${faceRes.status()}`).toBe(true);
-
-        // 表情差分追加後の画像リストを確認
-        await loginApi(page, joinUserId, "testpass1");
-        const meRes2 = await page.request.get(`${API}/villages/${villageId}/situation/me`);
-        expect(meRes2.ok()).toBe(true);
-        const me2 = (await meRes2.json()) as {
-          myself: {
-            chara: {
-              images: { list: { url: string; faceType: { code: string; name: string } }[] };
-            };
-          };
-        };
-        const images2 = me2.myself.chara.images.list;
-        expect(images2.length).toBeGreaterThanOrEqual(2);
-        const angryImage = images2.find((i) => i.faceType.name === "怒り");
-        expect(angryImage, "表情差分「怒り」が追加されていない").toBeTruthy();
-
-        if (angryImage) {
-          const angryImgRes = await page.request.get(angryImage.url);
-          expect(angryImgRes.ok(), `表情差分画像配信失敗: ${angryImage.url}`).toBe(true);
-        }
-      }
-    }
+    // --- 並び替え: 「怒り」のハンドルを「通常」の位置までドラッグして先頭へ ---
+    await facePanel.getByLabel("並び替え 怒り").scrollIntoViewIfNeeded();
+    const from = await facePanel.getByLabel("並び替え 怒り").boundingBox();
+    const to = await facePanel.getByLabel("並び替え 通常").boundingBox();
+    if (from == null || to == null) throw new Error("並び替えハンドルが見つからない");
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + 2, { steps: 15 });
+    await page.mouse.up();
+    await expect(facePanel.getByLabel(/^並び替え /).first()).toHaveAccessibleName("並び替え 怒り");
+    // dnd-kit はドロップ直後 50ms だけクリックを握りつぶすので、少し待ってから押す
+    await page.waitForTimeout(100);
+    await facePanel.getByRole("button", { name: "表情差分を更新する" }).click();
+    await expect.poll(async () => (await faceNames()).map((i) => i.faceType.name)).toEqual([
+      "怒り",
+      "通常",
+      "笑顔",
+    ]);
   } finally {
     // --- 後片付け: 廃村 ---
     await loginApi(page, "master", "testuser");

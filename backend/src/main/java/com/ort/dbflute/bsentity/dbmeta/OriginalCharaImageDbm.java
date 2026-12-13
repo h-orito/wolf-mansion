@@ -50,6 +50,7 @@ public class OriginalCharaImageDbm extends AbstractDBMeta {
         setupEpg(_epgMap, et -> ((OriginalCharaImage)et).getIsDisplay(), (et, vl) -> {
             ((OriginalCharaImage)et).setIsDisplay((Boolean)vl);
         }, "isDisplay");
+        setupEpg(_epgMap, et -> ((OriginalCharaImage)et).getDisplayOrder(), (et, vl) -> ((OriginalCharaImage)et).setDisplayOrder(cti(vl)), "displayOrder");
         setupEpg(_epgMap, et -> ((OriginalCharaImage)et).getRegisterDatetime(), (et, vl) -> ((OriginalCharaImage)et).setRegisterDatetime(ctldt(vl)), "registerDatetime");
         setupEpg(_epgMap, et -> ((OriginalCharaImage)et).getRegisterTrace(), (et, vl) -> ((OriginalCharaImage)et).setRegisterTrace((String)vl), "registerTrace");
         setupEpg(_epgMap, et -> ((OriginalCharaImage)et).getUpdateDatetime(), (et, vl) -> ((OriginalCharaImage)et).setUpdateDatetime(ctldt(vl)), "updateDatetime");
@@ -91,6 +92,7 @@ public class OriginalCharaImageDbm extends AbstractDBMeta {
     protected final ColumnInfo _columnFaceTypeName = cci("FACE_TYPE_NAME", "FACE_TYPE_NAME", null, null, String.class, "faceTypeName", null, false, false, true, "VARCHAR", 20, 0, null, null, false, null, null, null, null, null, false);
     protected final ColumnInfo _columnCharaImgUrl = cci("CHARA_IMG_URL", "CHARA_IMG_URL", null, null, String.class, "charaImgUrl", null, false, false, true, "VARCHAR", 100, 0, null, null, false, null, null, null, null, null, false);
     protected final ColumnInfo _columnIsDisplay = cci("IS_DISPLAY", "IS_DISPLAY", null, null, Boolean.class, "isDisplay", null, false, false, true, "BIT", null, null, null, null, false, null, null, null, null, CDef.DefMeta.Flg, false);
+    protected final ColumnInfo _columnDisplayOrder = cci("DISPLAY_ORDER", "DISPLAY_ORDER", null, null, Integer.class, "displayOrder", null, false, false, true, "INT UNSIGNED", 10, 0, null, null, false, null, null, null, null, null, false);
     protected final ColumnInfo _columnRegisterDatetime = cci("REGISTER_DATETIME", "REGISTER_DATETIME", null, null, java.time.LocalDateTime.class, "registerDatetime", null, false, false, true, "DATETIME", 19, 0, null, null, true, null, null, null, null, null, false);
     protected final ColumnInfo _columnRegisterTrace = cci("REGISTER_TRACE", "REGISTER_TRACE", null, null, String.class, "registerTrace", null, false, false, true, "VARCHAR", 64, 0, null, null, true, null, null, null, null, null, false);
     protected final ColumnInfo _columnUpdateDatetime = cci("UPDATE_DATETIME", "UPDATE_DATETIME", null, null, java.time.LocalDateTime.class, "updateDatetime", null, false, false, true, "DATETIME", 19, 0, null, null, true, null, null, null, null, null, false);
@@ -122,6 +124,11 @@ public class OriginalCharaImageDbm extends AbstractDBMeta {
      */
     public ColumnInfo columnIsDisplay() { return _columnIsDisplay; }
     /**
+     * DISPLAY_ORDER: {NotNull, INT UNSIGNED(10)}
+     * @return The information object of specified column. (NotNull)
+     */
+    public ColumnInfo columnDisplayOrder() { return _columnDisplayOrder; }
+    /**
      * REGISTER_DATETIME: {NotNull, DATETIME(19)}
      * @return The information object of specified column. (NotNull)
      */
@@ -149,6 +156,7 @@ public class OriginalCharaImageDbm extends AbstractDBMeta {
         ls.add(columnFaceTypeName());
         ls.add(columnCharaImgUrl());
         ls.add(columnIsDisplay());
+        ls.add(columnDisplayOrder());
         ls.add(columnRegisterDatetime());
         ls.add(columnRegisterTrace());
         ls.add(columnUpdateDatetime());

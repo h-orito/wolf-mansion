@@ -1,0 +1,19 @@
+map:{
+    ; 2026/12/13 05:28:34.886 = map:{
+        ; diffDate = 2026/12/13 05:28:34.886
+        ; diffAuthor = root
+        ; diffGitBranch = claude/project-thread-t55bdy
+        ; tableDiff = map:{
+            ; original_chara_image = map:{
+                ; tableName = original_chara_image
+                ; diffType = CHANGE
+                ; columnDiff = map:{
+                    ; DISPLAY_ORDER = map:{
+                        ; columnName = DISPLAY_ORDER
+                        ; diffType = ADD
+                    }
+                }
+            }
+        }
+    }
+}

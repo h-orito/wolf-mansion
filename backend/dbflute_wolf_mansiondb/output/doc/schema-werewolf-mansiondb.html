@@ -595,7 +595,7 @@ pre.spolicyviodisp {
 
 
 
-<h2 title="mainSchema=werewolf_mansiondb, tableCount=49, columnCountAll=380">Table List</h2>
+<h2 title="mainSchema=werewolf_mansiondb, tableCount=49, columnCountAll=381">Table List</h2>
 <div class="keywordsearch">
 	<input type="text" id="incremental-search-field" tabindex=1 value="" placeholder="Table Search" />
 	<ul id="suggestion-list" class="suggestionarea"></ul>
@@ -837,7 +837,7 @@ pre.spolicyviodisp {
 	</tr>
 	<tr>
 		<td class="rownumcell">23</td>
-		<td class="namecell" data-name="original_chara_image"><a href="#original_chara_image" title="type=TABLE, primaryKey={ORIGINAL_CHARA_IMAGE_ID}, nameLength=20, columnCount=9">ORIGINAL_CHARA_IMAGE</a></td>
+		<td class="namecell" data-name="original_chara_image"><a href="#original_chara_image" title="type=TABLE, primaryKey={ORIGINAL_CHARA_IMAGE_ID}, nameLength=20, columnCount=10">ORIGINAL_CHARA_IMAGE</a></td>
 		<td class="typecell">TABLE</td>
 		<td class="relcell"><a href="#original_chara" title="FK_ORIGINAL_CHARA_IMAGE_ORIGINAL_CHARA">ORIGINAL_CHARA</a></td>
 		<td class="relcell">&nbsp;</td>
@@ -4544,7 +4544,7 @@ ORIGINAL_CHARA_GROUP
 	</tbody>
 </table>
 
-<h2 id="original_chara_image" title="type=TABLE, primaryKey={ORIGINAL_CHARA_IMAGE_ID}, nameLength=20, columnCount=9">
+<h2 id="original_chara_image" title="type=TABLE, primaryKey={ORIGINAL_CHARA_IMAGE_ID}, nameLength=20, columnCount=10">
 ORIGINAL_CHARA_IMAGE
 &nbsp;<span class="tablefirstdatetitle">since 2022/04/14</span>
 </h2>
@@ -4669,6 +4669,24 @@ ORIGINAL_CHARA_IMAGE
 		<td class="flgcell">&nbsp;</td>
 		<td class="flgcell">&nbsp;</td>
 		<td class="flgcell">*</td>
+		<td class=" columnnamecell" id="original_chara_image_display_order">DISPLAY_ORDER</td>
+		<td class="typecell">INT UNSIGNED</td>
+		<td class="sizecell"> 10 </td>
+		<td class="relcell">&nbsp;&nbsp;</td>
+		<td class="relcell">&nbsp;</td>
+		<td class="relcell"> &nbsp;</td>
+		<td class="commentcell"><pre>並び順</pre></td>
+		<td class="subcell">displayOrder</td>
+		<td class="subcell">Integer</td>
+		<td class="subcell">2026/12/13</td>
+	</tr>
+	<tr>
+		<td class="rownumcell">7</td>
+		<td class="flgcell">&nbsp;</td>
+		<td class="flgcell"> &nbsp;</td>
+		<td class="flgcell">&nbsp;</td>
+		<td class="flgcell">&nbsp;</td>
+		<td class="flgcell">*</td>
 		<td class="comcolcell columnnamecell" id="original_chara_image_register_datetime">REGISTER_DATETIME</td>
 		<td class="typecell">DATETIME</td>
 		<td class="sizecell"> 19 </td>
@@ -4681,7 +4699,7 @@ ORIGINAL_CHARA_IMAGE
 		<td class="subcell">2022/04/17</td>
 	</tr>
 	<tr>
-		<td class="rownumcell">7</td>
+		<td class="rownumcell">8</td>
 		<td class="flgcell">&nbsp;</td>
 		<td class="flgcell"> &nbsp;</td>
 		<td class="flgcell">&nbsp;</td>
@@ -4699,7 +4717,7 @@ ORIGINAL_CHARA_IMAGE
 		<td class="subcell">2022/04/17</td>
 	</tr>
 	<tr>
-		<td class="rownumcell">8</td>
+		<td class="rownumcell">9</td>
 		<td class="flgcell">&nbsp;</td>
 		<td class="flgcell"> &nbsp;</td>
 		<td class="flgcell">&nbsp;</td>
@@ -4717,7 +4735,7 @@ ORIGINAL_CHARA_IMAGE
 		<td class="subcell">2022/04/17</td>
 	</tr>
 	<tr>
-		<td class="rownumcell">9</td>
+		<td class="rownumcell">10</td>
 		<td class="flgcell">&nbsp;</td>
 		<td class="flgcell"> &nbsp;</td>
 		<td class="flgcell">&nbsp;</td>
@@ -14226,6 +14244,9 @@ function StoreClient() {
 				}
 				, 'IS_DISPLAY': {
 					'databaseComment': '使用するか'
+				}
+				, 'DISPLAY_ORDER': {
+					'databaseComment': '並び順'
 				}
 				, 'REGISTER_DATETIME': {
 					'databaseComment': '登録日時'

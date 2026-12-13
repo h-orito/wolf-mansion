@@ -57,11 +57,32 @@ class CharaService(
         charaRepository.registerOriginalCharaImage(charachipId, charaId, faceTypeName, charaImageFile)
     }
 
-    fun updateOriginalCharaImage(
-        faceTypeCode: String,
-        faceTypeName: String,
-        isDisplay: Boolean,
+    /**
+     * 表情差分の名前・表示有無・並び順を更新する。並び順は [modifications] の順で、
+     * 含まれない画像は既存の順のまま後ろに続ける。
+     */
+    fun modifyOriginalCharaImages(
+        chara: Chara,
+        modifications: List<OriginalCharaImageModification>,
     ) {
-        charaRepository.updateOriginalCharaImage(faceTypeCode.toInt(), faceTypeName, isDisplay)
+        val byCode = modifications.associateBy { it.faceTypeCode }
+        val unlisted =
+            chara.images.list
+                .filter { it.faceType.code !in byCode }
+                .map { OriginalCharaImageModification(it.faceType.code, it.faceType.name, it.isDisplay) }
+        (modifications + unlisted).forEachIndexed { index, item ->
+            charaRepository.updateOriginalCharaImage(
+                item.faceTypeCode.toInt(),
+                item.faceTypeName,
+                item.isDisplay,
+                index + 1,
+            )
+        }
     }
+
+    data class OriginalCharaImageModification(
+        val faceTypeCode: String,
+        val faceTypeName: String,
+        val isDisplay: Boolean,
+    )
 }
